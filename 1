@@ -1,0 +1,92 @@
+import json
+import os
+
+BOOKS_FILE = "books.json"
+
+def load_books():
+    if not os.path.exists(BOOKS_FILE):
+        return []
+    with open(BOOKS_FILE, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+def save_books(books):
+    with open(BOOKS_FILE, "w", encoding="utf-8") as file:
+        json.dump(books, file, indent=4, ensure_ascii=False)
+
+def display_books(books):
+    if not books:
+        print("📖 Your book list is empty.")
+        return
+    print("\n=== Your Book List ===")
+    for i, book in enumerate(books, start=1):
+        status = "✅ Read" if book["read"] else "📘 Unread"
+        rating = f"⭐ {book['rating']}/5" if book["rating"] else "No rating"
+        print(f"{i}. {book['title']} by {book['author']} [{status}] - {rating}")
+
+def add_book(books):
+    title = input("Enter book title: ")
+    author = input("Enter author name: ")
+    books.append({
+        "title": title,
+        "author": author,
+        "read": False,
+        "rating": None
+    })
+    print(f"📚 '{title}' has been added to your list.")
+
+def mark_as_read(books):
+    display_books(books)
+    try:
+        choice = int(input("Enter book number to mark as read: "))
+        if 1 <= choice <= len(books):
+            books[choice - 1]["read"] = True
+            rating = input("Give a rating (1-5): ")
+            books[choice - 1]["rating"] = int(rating)
+            print("✅ Book marked as read and rated.")
+        else:
+            print("❌ Invalid choice.")
+    except:
+        print("❌ Invalid input.")
+
+def delete_book(books):
+    display_books(books)
+    try:
+        choice = int(input("Enter book number to delete: "))
+        if 1 <= choice <= len(books):
+            removed = books.pop(choice - 1)
+            print(f"🗑 Removed '{removed['title']}' from your list.")
+        else:
+            print("❌ Invalid choice.")
+    except:
+        print("❌ Invalid input.")
+
+def main():
+    books = load_books()
+
+    while True:
+        print("\n=== ReadFlow: Book Tracker ===")
+        print("1 - View book list")
+        print("2 - Add a book")
+        print("3 - Mark book as read + rate")
+        print("4 - Delete a book")
+        print("5 - Save & Exit")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            display_books(books)
+        elif choice == "2":
+            add_book(books)
+        elif choice == "3":
+            mark_as_read(books)
+        elif choice == "4":
+            delete_book(books)
+        elif choice == "5":
+            save_books(books)
+            print("💾 Your list has been saved. Goodbye!")
+            break
+        else:
+            print("❌ Invalid option. Try again.")
+
+if __name__ == "__main__":
+    main()
